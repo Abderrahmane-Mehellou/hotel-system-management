@@ -1,0 +1,39 @@
+{
+    "appName": "HotelFlow",
+    "address": "Guemar, El-Oued, Algerie",
+
+    "navigation": {
+        "overview": "Aperçu",
+        "reservations": "Réservations",
+        "calendar": "Calendrier",
+        "rooms": "Chambres",
+        "guests": "Invités",
+        "staff": "Personnel",
+        "housekeeping": "Entretien",
+        "notifications": "Notifications",
+        "payments": "Paiements",
+        "reports": "Rapports",
+        "settings": "Paramètres"
+    },
+
+    "actions": {
+        "add": "Ajouter",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "save": "Sauvegarder",
+        "cancel": "Annuler",
+        "search": "Rechercher",
+        "filter": "Filtrer",
+        "export": "Exporter",
+        "logout": "Déconnexion"
+    },
+
+    "roles": {
+        "admin": "Administrateur",
+        "manager": "Gestionnaire",
+        "receptionist": "Réceptionniste",
+        "housekeeper": "Femme de ménage",
+        "expandSidebar": "Développer la barre latérale",
+        "collapseSidebar": "Réduire la barre latérale"
+    }
+}

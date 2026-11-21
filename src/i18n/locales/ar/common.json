@@ -1,0 +1,39 @@
+{
+    "appName": "HotelFlow",
+    "address": "قمار، الوادي، الجزائر",
+
+    "navigation": {
+        "overview": "نظرة عامة",
+        "reservations": "الحجوزات",
+        "calendar": "التقويم",
+        "rooms": "الغرف",
+        "guests": "النزلاء",
+        "staff": "الموظفون",
+        "housekeeping": "التدبير الفندقي",
+        "notifications": "الإشعارات",
+        "payments": "المدفوعات",
+        "reports": "التقارير",
+        "settings": "الإعدادات"
+    },
+
+    "actions": {
+        "add": "إضافة",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "search": "بحث",
+        "filter": "تصفية",
+        "export": "تصدير",
+        "logout": "تسجيل الخروج"
+    },
+
+    "roles": {
+        "admin": "مسؤول",
+        "manager": "مدير",
+        "receptionist": "موظف الاستقبال",
+        "housekeeper": "عاملة النظافة",
+        "expandSidebar": "توسيع الشريط الجانبي",
+        "collapseSidebar": "طي الشريط الجانبي"
+    }
+}
