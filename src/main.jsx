@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 
 import queryClient from './api/queryClient'
+import { setupApiInterceptors } from './api/setupInterceptors'
+
+import { AuthProvider } from './context/AuthProvider'
 
 import './index.css'
 import App from './App.jsx'
@@ -20,11 +23,15 @@ async function bootstrap() {
         <StrictMode>
             <QueryClientProvider client={queryClient}>
                 <BrowserRouter>
-                    <App />
+                    <AuthProvider>
+                        <App />
+                    </AuthProvider>
                 </BrowserRouter>
             </QueryClientProvider>
         </StrictMode>
     )
 }
+
+setupApiInterceptors()
 
 bootstrap()
