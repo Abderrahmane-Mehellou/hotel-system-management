@@ -13,11 +13,11 @@ import App from './App.jsx'
 import i18n from './i18n'
 
 async function bootstrap() {
-    ;(await i18n.isInitialized)
-        ? Promise.resolve()
-        : new Promise((resolve) => {
-              i18n.on('initialized', resolve)
-          })
+    if (!i18n.isInitialized) {
+        await new Promise((resolve) => {
+            i18n.on('initialized', resolve)
+        })
+    }
 
     createRoot(document.getElementById('root')).render(
         <StrictMode>
