@@ -132,7 +132,10 @@ function Header({ collapsed }) {
             </div>
 
             {showLanguageMenu && (
-                <LanguageMenu languageMenuRef={languageMenuRef} />
+                <LanguageMenu
+                    languageMenuRef={languageMenuRef}
+                    onClose={() => setShowLanguageMenu(false)}
+                />
             )}
 
             {showUserMenu && <UserMenu userMenuRef={userMenuRef} />}

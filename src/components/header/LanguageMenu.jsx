@@ -1,66 +1,53 @@
-import i18n from 'i18next'
+import { useTranslation } from 'react-i18next'
 
-function LanguageMenu({ languageMenuRef }) {
-    const language = i18n.language
+const languages = [
+    { code: 'en', label: 'English' },
+    { code: 'ar', label: 'العربية' },
+    { code: 'fr', label: 'Français' },
+]
 
-    const changeLanguage = (lng) => {
-        i18n.changeLanguage(lng)
-        localStorage.setItem('language', lng)
+function LanguageMenu({ languageMenuRef, onClose }) {
+    const { i18n } = useTranslation()
 
-        // Change document direction
-        document.documentElement.dir = lng === 'ar' ? 'rtl' : 'ltr'
-        document.documentElement.lang = lng
+    const currentLanguage = i18n.resolvedLanguage || 'en'
 
-        setShowLanguageMenu(false)
+    const changeLanguage = async (language) => {
+        if (language === currentLanguage) {
+            onClose()
+            return
+        }
+
+        await i18n.changeLanguage(language)
+
+        onClose()
     }
 
     return (
         <div
-            className="absolute top-20 end-4 w-40 bg-background border border-border rounded-lg shadow-lg"
             ref={languageMenuRef}
+            className="absolute top-20 inset-e-4 w-40 rounded-lg border border-border bg-background shadow-lg"
         >
             <ul className="flex flex-col p-2">
-                {/* English */}
-                <li>
-                    <button
-                        className={`w-full p-2 text-start rounded-lg ${
-                            language === 'en'
-                                ? 'bg-muted text-foreground'
-                                : 'text-secondary-foreground hover:bg-muted'
-                        }`}
-                        onClick={() => changeLanguage('en')}
-                    >
-                        English
-                    </button>
-                </li>
-
-                {/* Arabic */}
-                <li>
-                    <button
-                        className={`w-full p-2 text-start rounded-lg ${
-                            language === 'ar'
-                                ? 'bg-muted text-foreground'
-                                : 'text-secondary-foreground hover:bg-muted'
-                        }`}
-                        onClick={() => changeLanguage('ar')}
-                    >
-                        العربية
-                    </button>
-                </li>
-
-                {/* French */}
-                <li>
-                    <button
-                        className={`w-full p-2 text-start rounded-lg ${
-                            language === 'fr'
-                                ? 'bg-muted text-foreground'
-                                : 'text-secondary-foreground hover:bg-muted'
-                        }`}
-                        onClick={() => changeLanguage('fr')}
-                    >
-                        Français
-                    </button>
-                </li>
+                {languages.map((language) => (
+                    <li key={language.code}>
+                        <button
+                            type="button"
+                            onClick={() => changeLanguage(language.code)}
+                            aria-current={
+                                currentLanguage === language.code
+                                    ? 'true'
+                                    : undefined
+                            }
+                            className={`w-full rounded-lg p-2 text-start ${
+                                currentLanguage === language.code
+                                    ? 'bg-muted text-foreground'
+                                    : 'text-secondary-foreground hover:bg-muted'
+                            }`}
+                        >
+                            {language.label}
+                        </button>
+                    </li>
+                ))}
             </ul>
         </div>
     )

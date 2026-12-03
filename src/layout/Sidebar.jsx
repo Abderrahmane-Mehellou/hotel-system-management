@@ -81,15 +81,13 @@ const navigation = [
 function Sidebar({ collapsed, setCollapsed }) {
     const { t, i18n } = useTranslation('common')
 
-    const isRTL = i18n.language === 'ar'
-
     return (
         <aside
             className={`
                 hidden
                 fixed
                 top-0
-                start-0
+                inset-s-0
                 z-40
                 desktop:flex
                 flex-col
@@ -100,7 +98,7 @@ function Sidebar({ collapsed, setCollapsed }) {
                 transition-all
                 duration-300
                 ease-in-out
-                ${collapsed ? 'w-[72px]' : 'w-[15%]'}
+                ${collapsed ? 'w-18' : 'w-[15%]'}
             `}
         >
             <CollapsedArrows
@@ -153,6 +151,7 @@ function Sidebar({ collapsed, setCollapsed }) {
             <nav className="flex flex-col gap-1 p-3 mt-4 overflow-y-auto">
                 {navigation.map(({ to, label, icon: Icon }) => (
                     <NavigationItem
+                        key={to}
                         to={to}
                         label={label}
                         icon={Icon}

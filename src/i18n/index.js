@@ -27,18 +27,53 @@ const resources = {
     },
 }
 
+const supportedLanguages = ['en', 'ar', 'fr']
+
+function getInitialLanguage() {
+    const savedLanguage = localStorage.getItem('language')
+
+    return supportedLanguages.includes(savedLanguage) ? savedLanguage : 'en'
+}
+
+export function applyLanguageSettings(language) {
+    const normalizedLanguage = supportedLanguages.includes(language)
+        ? language
+        : 'en'
+
+    const root = document.documentElement
+
+    root.lang = normalizedLanguage
+    root.dir = normalizedLanguage === 'ar' ? 'rtl' : 'ltr'
+}
+
+const initialLanguage = getInitialLanguage()
+
+// Apply direction before the React application renders.
+applyLanguageSettings(initialLanguage)
+
 i18n.use(initReactI18next).init({
     resources,
 
-    lng: localStorage.getItem('language') || 'en',
+    lng: initialLanguage,
 
     fallbackLng: 'en',
 
+    supportedLngs: supportedLanguages,
+
     defaultNS: 'common',
+
+    ns: ['common', 'dashboard'],
 
     interpolation: {
         escapeValue: false,
     },
+})
+
+// Keep the document synchronized with i18next.
+i18n.on('languageChanged', (language) => {
+    applyLanguageSettings(language)
+
+    localStorage.setItem('language', language)
 })
 
 export default i18n

@@ -2,12 +2,13 @@ import { useContext } from 'react'
 import { settingsContext } from '../context/SettingsProvider'
 
 function useSettings() {
-    const settigs = useContext(settingsContext)
+    const context = useContext(settingsContext)
 
-    if (!settigs) {
+    if (context === null) {
         throw new Error('useSettings must be used within a SettingsProvider')
     }
-    return settigs
+
+    return context
 }
 
 export default useSettings
