@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
     X,
     UserRound,
@@ -10,6 +10,8 @@ import {
     BedDouble,
     FileText,
 } from 'lucide-react'
+
+import EditReservation from './EditReservation'
 
 function InfoItem({ label, value }) {
     return (
@@ -23,6 +25,10 @@ function InfoItem({ label, value }) {
 }
 
 function ReservationDetails({ item, onClose }) {
+    const [showEditReservation, setShowEditReservation] = useState(false)
+
+    const canEditReservation = ['Pending', 'Confirmed'].includes(item.status)
+
     const checkIn = new Date(item.checkIn)
     const checkOut = new Date(item.checkOut)
 
@@ -369,14 +375,34 @@ function ReservationDetails({ item, onClose }) {
                         <span>Reservation details</span>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => onClose(false)}
-                        className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted"
-                    >
-                        Close
-                    </button>
+                    <div className="flex items-center gap-3">
+                        {canEditReservation && (
+                            <button
+                                type="button"
+                                onClick={() => setShowEditReservation(true)}
+                                className="rounded-lg bg-[#B08540] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#98713A]"
+                            >
+                                Edit Reservation
+                            </button>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={() => onClose(false)}
+                            className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted"
+                        >
+                            Close
+                        </button>
+                    </div>
                 </div>
+
+                {showEditReservation && (
+                    <EditReservation
+                        item={item}
+                        onClose={() => setShowEditReservation(false)}
+                        onSuccess={() => onClose(false)}
+                    />
+                )}
             </div>
         </div>
     )

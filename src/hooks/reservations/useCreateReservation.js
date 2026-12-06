@@ -30,3 +30,9 @@ export default function useCreateReservation() {
         },
     })
 }
+
+export async function updateReservation(id, reservationData) {
+    const response = await api.patch(`/reservations/${id}`, reservationData)
+
+    return response.data
+}

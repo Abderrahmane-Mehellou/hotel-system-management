@@ -44,6 +44,10 @@ export function mapReservation(reservation) {
         initials: initials || '?',
         name,
 
+        // IDs required for editing
+        guestId: guest?._id ?? guest,
+        roomId: reservation.room?._id ?? reservation.room,
+
         phone: guest?.phone ?? '',
         email: guest?.email ?? '',
 

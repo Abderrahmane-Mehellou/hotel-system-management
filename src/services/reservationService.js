@@ -17,3 +17,9 @@ export async function createReservation(reservationData) {
 
     return response.data
 }
+
+export async function updateReservation(id, reservationData) {
+    const response = await api.patch(`/reservations/${id}`, reservationData)
+
+    return response.data
+}

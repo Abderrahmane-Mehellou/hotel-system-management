@@ -73,6 +73,8 @@ function NewReservation({ onClose }) {
 
     const { data: roomsResponse, isLoading: roomsLoading } = useRooms()
 
+    console.log(roomsResponse)
+
     const createReservation = useCreateReservation()
 
     const guests = guestsResponse?.data?.guests ?? []
