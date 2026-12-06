@@ -3,7 +3,7 @@ import { useState } from 'react'
 import ControlCenter from './ControlCenter'
 import MainCard from './MainCard'
 
-function MainContent({ onTotalChange }) {
+function MainContent({ onTotalChange, onNewReservation }) {
     const [query, setQuery] = useState('')
     const [status, setStatus] = useState('all')
 
@@ -18,6 +18,7 @@ function MainContent({ onTotalChange }) {
                 query={query}
                 status={status}
                 onTotalChange={onTotalChange}
+                onNewReservation={onNewReservation}
             />
         </div>
     )

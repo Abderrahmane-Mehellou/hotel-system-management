@@ -11,3 +11,9 @@ export async function getReservations({ page = 1, limit = 8, status } = {}) {
 
     return response.data
 }
+
+export async function createReservation(reservationData) {
+    const response = await api.post('/reservations', reservationData)
+
+    return response.data
+}

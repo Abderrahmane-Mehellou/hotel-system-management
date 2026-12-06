@@ -11,7 +11,7 @@ import { mapReservation } from '../../utils/reservationMapper'
 
 const PAGE_SIZE = 8
 
-function MainCard({ query, status, onTotalChange }) {
+function MainCard({ query, status, onTotalChange, onNewReservation }) {
     const [currentPage, setCurrentPage] = useState(1)
     const [showReservationDetail, setShowReservationDetail] = useState(false)
     const [itemToHandle, setItemToHandle] = useState(null)
