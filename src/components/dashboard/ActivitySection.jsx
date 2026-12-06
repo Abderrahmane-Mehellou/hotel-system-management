@@ -19,7 +19,7 @@ function ActivitySection({ label, array, icon: Icon, type }) {
             <div className="divide-y divide-border/60">
                 {array.map((item) => (
                     <Row
-                        key={item.name + item.room}
+                        key={item.id}
                         item={item}
                         variant={type}
                     />

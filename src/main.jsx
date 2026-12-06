@@ -7,6 +7,7 @@ import queryClient from './api/queryClient'
 import { setupApiInterceptors } from './api/setupInterceptors'
 
 import { AuthProvider } from './context/AuthProvider'
+import { HotelProvider } from './context/HotelProvider'
 
 import './index.css'
 import App from './App.jsx'
@@ -24,7 +25,9 @@ async function bootstrap() {
             <QueryClientProvider client={queryClient}>
                 <BrowserRouter>
                     <AuthProvider>
-                        <App />
+                        <HotelProvider>
+                            <App />
+                        </HotelProvider>
                     </AuthProvider>
                 </BrowserRouter>
             </QueryClientProvider>

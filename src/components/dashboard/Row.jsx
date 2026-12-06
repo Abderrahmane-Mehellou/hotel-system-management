@@ -11,6 +11,8 @@ function Row({ item, variant = 'arrival' }) {
 
     const dotStyles = isArrival ? 'bg-emerald-500' : 'bg-slate-400'
 
+    const statusLabel = isArrival ? 'Arriving' : 'Departing'
+
     return (
         <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
             <div className="flex items-center gap-3">
@@ -19,20 +21,23 @@ function Row({ item, variant = 'arrival' }) {
                 >
                     {item.initials}
                 </div>
+
                 <div>
                     <div className="text-sm font-medium text-card-foreground">
-                        {item.name}
+                        {item.guestName}
                     </div>
+
                     <div className="text-xs text-muted-foreground">
-                        {item.room}
+                        Room {item.roomNumber}
                     </div>
                 </div>
             </div>
+
             <span
                 className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${statusStyles}`}
             >
                 <span className={`h-1.5 w-1.5 rounded-full ${dotStyles}`} />
-                {item.status}
+                {statusLabel}
             </span>
         </div>
     )
