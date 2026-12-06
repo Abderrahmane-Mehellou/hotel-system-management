@@ -1,89 +1,381 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import {
+    X,
+    UserRound,
+    CalendarDays,
+    CreditCard,
+    Clock3,
+    Phone,
+    Mail,
+    BedDouble,
+    FileText,
+} from 'lucide-react'
+
+function InfoItem({ label, value }) {
+    return (
+        <div className="min-w-0 space-y-1">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="break-words text-sm font-medium text-card-foreground">
+                {value ?? '—'}
+            </p>
+        </div>
+    )
+}
 
 function ReservationDetails({ item, onClose }) {
-    const panelRef = useRef(null)
-    const isCheckedIn = item.status === 'Checked In'
-    const statusStyles = isCheckedIn
-        ? 'bg-white text-emerald-600'
-        : 'bg-white text-blue-600'
-    const dotStyles = isCheckedIn ? 'bg-emerald-500' : 'bg-blue-500'
-
     const checkIn = new Date(item.checkIn)
     const checkOut = new Date(item.checkOut)
-    const nights = Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24))
-    const perNight = Math.round(item.amount / nights)
 
-    const formatDate = (date) =>
-        date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const nights = Math.max(
+        0,
+        Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24))
+    )
+
+    const formatDate = (date) => {
+        if (Number.isNaN(date.getTime())) return '—'
+
+        return date.toLocaleDateString('en-US', {
+            weekday: 'short',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC',
+        })
+    }
+
+    const formatAmount = (amount) =>
+        new Intl.NumberFormat('en', {
+            style: 'currency',
+            currency: item.currency || 'DZD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        }).format(amount ?? 0)
+
+    const statusStyles = {
+        Pending: 'bg-amber-500/10 text-amber-500',
+        Confirmed: 'bg-blue-500/10 text-blue-500',
+        'Checked In': 'bg-emerald-500/10 text-emerald-500',
+        'Checked Out': 'bg-zinc-500/10 text-zinc-400',
+        Cancelled: 'bg-red-500/10 text-red-500',
+        'No Show': 'bg-orange-500/10 text-orange-500',
+    }
+
+    const paymentStyles = {
+        Unpaid: 'bg-amber-500/10 text-amber-500',
+        'Partially Paid': 'bg-orange-500/10 text-orange-500',
+        Paid: 'bg-emerald-500/10 text-emerald-500',
+        Refunded: 'bg-blue-500/10 text-blue-500',
+    }
 
     useEffect(() => {
-        const handler = (e) => {
-            if (panelRef.current && !panelRef.current.contains(e.target)) {
-                onClose(false)
-            }
+        const handleEscape = (event) => {
+            if (event.key === 'Escape') onClose(false)
         }
-        document.addEventListener('mousedown', handler)
-        return () => document.removeEventListener('mousedown', handler)
+
+        document.addEventListener('keydown', handleEscape)
+
+        return () => {
+            document.removeEventListener('keydown', handleEscape)
+        }
     }, [onClose])
 
     return (
         <div
-            className="absolute inset-s-[40%] top-[25%] w-full max-w-sm rounded-2xl border border-border bg-card p-6 backdrop-blur-2xl"
-            ref={panelRef}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget) {
+                    onClose(false)
+                }
+            }}
         >
-            {/* Guest identity */}
-            <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-600 text-sm font-medium text-amber-50">
-                        {item.initials}
-                    </div>
-                    <div>
-                        <div className="font-semibold text-card-foreground">
-                            {item.name}
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                            Room {item.room}
-                            {item.roomType && <span> · {item.roomType}</span>}
-                        </div>
-                    </div>
-                </div>
-                <span
-                    className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${statusStyles}`}
-                >
-                    <span className={`h-1.5 w-1.5 rounded-full ${dotStyles}`} />
-                    {item.status}
-                </span>
-            </div>
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="reservation-details-title"
+                className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+            >
+                {/* Header */}
+                <div className="flex shrink-0 items-start justify-between border-b border-border px-6 py-5">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h2
+                                id="reservation-details-title"
+                                className="text-xl font-semibold text-card-foreground"
+                            >
+                                Reservation Details
+                            </h2>
 
-            {/* Stay itinerary */}
-            <div className="mt-6">
-                <div className="flex items-center justify-between text-sm font-medium text-card-foreground">
-                    <span>{formatDate(checkIn)}</span>
-                    <span>{formatDate(checkOut)}</span>
-                </div>
-                <div className="relative my-2 h-px bg-border">
-                    <span className="absolute left-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-amber-600" />
-                    <span className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-amber-600" />
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>Check-in</span>
-                    <span>
-                        {nights} {nights === 1 ? 'night' : 'nights'}
-                    </span>
-                    <span>Check-out</span>
-                </div>
-            </div>
+                            <span className="rounded-md bg-amber-500/10 px-2 py-1 text-xs font-semibold text-amber-500">
+                                {item.reference}
+                            </span>
+                        </div>
 
-            {/* Amount */}
-            <div className="mt-6 flex items-end justify-between border-t border-border pt-4">
-                <span className="text-sm text-muted-foreground">Total</span>
-                <div className="text-right">
-                    <div className="text-lg font-semibold text-card-foreground">
-                        ${item.amount.toLocaleString()}
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Complete information about this reservation
+                        </p>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                        ${perNight} / night
+
+                    <button
+                        type="button"
+                        onClick={() => onClose(false)}
+                        aria-label="Close reservation details"
+                        className="rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-card-foreground"
+                    >
+                        <X size={20} />
+                    </button>
+                </div>
+
+                {/* Scrollable Content */}
+                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
+                    {/* Reservation Status */}
+                    <section className="grid grid-cols-1 gap-5 rounded-xl border border-border bg-background p-5 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <p className="text-xs text-muted-foreground">
+                                Reservation status
+                            </p>
+
+                            <span
+                                className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
+                                    statusStyles[item.status] ??
+                                    'bg-muted text-muted-foreground'
+                                }`}
+                            >
+                                {item.status}
+                            </span>
+                        </div>
+
+                        <div className="space-y-2">
+                            <p className="text-xs text-muted-foreground">
+                                Payment status
+                            </p>
+
+                            <span
+                                className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
+                                    paymentStyles[item.paymentStatus] ??
+                                    'bg-muted text-muted-foreground'
+                                }`}
+                            >
+                                {item.paymentStatus}
+                            </span>
+                        </div>
+                    </section>
+
+                    {/* Guest Information */}
+                    <section className="rounded-xl border border-border bg-background p-5">
+                        <div className="mb-5 flex items-center gap-2">
+                            <UserRound
+                                size={18}
+                                className="text-amber-500"
+                            />
+                            <h3 className="text-sm font-semibold text-card-foreground">
+                                Guest Information
+                            </h3>
+                        </div>
+
+                        <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
+                            <div className="flex min-w-0 items-center gap-3 lg:w-1/3">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-600 text-sm font-semibold text-white">
+                                    {item.initials}
+                                </div>
+
+                                <div className="min-w-0">
+                                    <p className="truncate text-sm font-semibold text-card-foreground">
+                                        {item.name}
+                                    </p>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        Reservation guest
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <Phone
+                                        size={17}
+                                        className="shrink-0 text-amber-500"
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="text-xs text-muted-foreground">
+                                            Phone
+                                        </p>
+                                        <p className="break-all text-sm font-medium text-card-foreground">
+                                            {item.phone || 'Not provided'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <Mail
+                                        size={17}
+                                        className="shrink-0 text-amber-500"
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="text-xs text-muted-foreground">
+                                            Email
+                                        </p>
+                                        <p className="break-all text-sm font-medium text-card-foreground">
+                                            {item.email || 'Not provided'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 grid grid-cols-3 gap-4 border-t border-border pt-5">
+                            <InfoItem
+                                label="Adults"
+                                value={item.adults ?? 0}
+                            />
+                            <InfoItem
+                                label="Children"
+                                value={item.children ?? 0}
+                            />
+                            <InfoItem
+                                label="Total guests"
+                                value={item.guests ?? 0}
+                            />
+                        </div>
+                    </section>
+
+                    {/* Stay Information */}
+                    <section className="rounded-xl border border-border bg-background p-5">
+                        <div className="mb-5 flex items-center gap-2">
+                            <CalendarDays
+                                size={18}
+                                className="text-amber-500"
+                            />
+                            <h3 className="text-sm font-semibold text-card-foreground">
+                                Stay Information
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div className="rounded-lg border border-border p-4">
+                                <div className="mb-3 flex items-center gap-2 text-muted-foreground">
+                                    <CalendarDays size={15} />
+                                    <span className="text-xs">Check-in</span>
+                                </div>
+
+                                <p className="text-sm font-semibold text-card-foreground">
+                                    {formatDate(checkIn)}
+                                </p>
+                            </div>
+
+                            <div className="rounded-lg border border-border p-4">
+                                <div className="mb-3 flex items-center gap-2 text-muted-foreground">
+                                    <CalendarDays size={15} />
+                                    <span className="text-xs">Check-out</span>
+                                </div>
+
+                                <p className="text-sm font-semibold text-card-foreground">
+                                    {formatDate(checkOut)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mt-5 grid grid-cols-2 gap-5">
+                            <div className="flex items-start gap-2">
+                                <Clock3
+                                    size={16}
+                                    className="mt-0.5 shrink-0 text-amber-500"
+                                />
+                                <InfoItem
+                                    label="Duration"
+                                    value={`${nights} ${
+                                        nights === 1 ? 'night' : 'nights'
+                                    }`}
+                                />
+                            </div>
+
+                            <div className="flex items-start gap-2">
+                                <BedDouble
+                                    size={16}
+                                    className="mt-0.5 shrink-0 text-amber-500"
+                                />
+                                <InfoItem
+                                    label="Room"
+                                    value={`${item.room} · ${item.roomType || '—'}`}
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Payment Summary */}
+                    <section className="rounded-xl border border-border bg-background p-5">
+                        <div className="mb-5 flex items-center gap-2">
+                            <CreditCard
+                                size={18}
+                                className="text-amber-500"
+                            />
+                            <h3 className="text-sm font-semibold text-card-foreground">
+                                Payment Summary
+                            </h3>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between gap-4">
+                                <span className="text-sm text-muted-foreground">
+                                    Price per night
+                                </span>
+                                <span className="text-sm font-medium text-card-foreground">
+                                    {formatAmount(item.pricePerNight)}
+                                </span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-4">
+                                <span className="text-sm text-muted-foreground">
+                                    Number of nights
+                                </span>
+                                <span className="text-sm font-medium text-card-foreground">
+                                    {nights}
+                                </span>
+                            </div>
+
+                            <div className="border-t border-border pt-4">
+                                <div className="flex items-center justify-between gap-4">
+                                    <span className="text-sm font-medium text-card-foreground">
+                                        Total amount
+                                    </span>
+                                    <span className="text-xl font-bold text-amber-500">
+                                        {formatAmount(item.amount)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Special Requests */}
+                    <section className="rounded-xl border border-border bg-background p-5">
+                        <div className="mb-4 flex items-center gap-2">
+                            <FileText
+                                size={18}
+                                className="text-amber-500"
+                            />
+                            <h3 className="text-sm font-semibold text-card-foreground">
+                                Special Requests
+                            </h3>
+                        </div>
+
+                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                            {item.specialRequests || 'No special requests.'}
+                        </p>
+                    </section>
+                </div>
+
+                {/* Footer */}
+                <div className="flex shrink-0 items-center justify-between border-t border-border bg-card px-6 py-4">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Clock3 size={14} />
+                        <span>Reservation details</span>
                     </div>
+
+                    <button
+                        type="button"
+                        onClick={() => onClose(false)}
+                        className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted"
+                    >
+                        Close
+                    </button>
                 </div>
             </div>
         </div>

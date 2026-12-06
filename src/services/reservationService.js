@@ -1,0 +1,13 @@
+import api from '../api/axios'
+
+export async function getReservations({ page = 1, limit = 8, status } = {}) {
+    const response = await api.get('/reservations', {
+        params: {
+            page,
+            limit,
+            ...(status && status !== 'all' && { status }),
+        },
+    })
+
+    return response.data
+}

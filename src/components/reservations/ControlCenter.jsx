@@ -5,10 +5,10 @@ const filters = [
     { value: 'all', label: 'All' },
     { value: 'confirmed', label: 'Confirmed' },
     { value: 'pending', label: 'Pending' },
-    { value: 'checked-in', label: 'Checked in' },
-    { value: 'checked-out', label: 'Checked out' },
-    { value: 'canceled', label: 'Canceled' },
-    { value: 'noShow', label: 'No Show' },
+    { value: 'checked_in', label: 'Checked in' },
+    { value: 'checked_out', label: 'Checked out' },
+    { value: 'cancelled', label: 'Cancelled' },
+    { value: 'no_show', label: 'No Show' },
 ]
 
 function ControlCenter({ onSearchChange, onFilterChange }) {

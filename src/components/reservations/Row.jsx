@@ -2,20 +2,56 @@ import { Edit, Eye, MoreHorizontal } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 const STATUS_STYLES = {
-    'Checked In': { pill: 'bg-white text-emerald-600', dot: 'bg-emerald-500' },
-    Confirmed: { pill: 'bg-white text-blue-600', dot: 'bg-blue-500' },
+    'Checked In': {
+        pill: 'bg-white text-emerald-600',
+        dot: 'bg-emerald-500',
+    },
+    Confirmed: {
+        pill: 'bg-white text-blue-600',
+        dot: 'bg-blue-500',
+    },
+    Pending: {
+        pill: 'bg-white text-amber-600',
+        dot: 'bg-amber-500',
+    },
     'Checked Out': {
         pill: 'bg-muted text-muted-foreground',
         dot: 'bg-slate-400',
     },
-    Canceled: { pill: 'bg-white text-red-600', dot: 'bg-red-500' },
-    'No Show': { pill: 'bg-white text-amber-600', dot: 'bg-amber-500' },
+    Cancelled: {
+        pill: 'bg-white text-red-600',
+        dot: 'bg-red-500',
+    },
+    'No Show': {
+        pill: 'bg-white text-amber-600',
+        dot: 'bg-amber-500',
+    },
 }
 
 const PAYMENT_STYLES = {
     Paid: 'bg-emerald-500/15 text-emerald-500',
-    Pending: 'bg-amber-500/15 text-amber-500',
+    Unpaid: 'bg-amber-500/15 text-amber-500',
+    'Partially Paid': 'bg-amber-500/15 text-amber-500',
     Refunded: 'bg-slate-500/15 text-slate-400',
+}
+
+function formatDate(value) {
+    if (!value) return '—'
+
+    return new Date(value).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+    })
+}
+
+function formatAmount(amount, currency) {
+    return new Intl.NumberFormat('en', {
+        style: 'currency',
+        currency: currency || 'DZD',
+        maximumFractionDigits: 2,
+    }).format(amount ?? 0)
 }
 
 function Row({ item, onView, onEdit }) {
@@ -47,7 +83,7 @@ function Row({ item, onView, onEdit }) {
     return (
         <div className="flex flex-row items-center gap-5 w-full border-b border-border p-5 text-sm hover:bg-muted/40">
             <p className="flex-[3] font-mono text-xs text-muted-foreground">
-                {item.id}
+                {item.reference}
             </p>
 
             <div className="flex flex-[3] items-center gap-3">
@@ -66,8 +102,13 @@ function Row({ item, onView, onEdit }) {
                 </div>
             </div>
 
-            <p className="flex-[2] text-muted-foreground">{item.checkIn}</p>
-            <p className="flex-[2] text-muted-foreground">{item.checkOut}</p>
+            <p className="flex-[2] text-muted-foreground">
+                {formatDate(item.checkIn)}
+            </p>
+
+            <p className="flex-[2] text-muted-foreground">
+                {formatDate(item.checkOut)}
+            </p>
             <p className="flex-1 text-muted-foreground">{item.guests}</p>
 
             <div className="flex-[2]">
@@ -90,7 +131,7 @@ function Row({ item, onView, onEdit }) {
             </div>
 
             <p className="flex-1 text-right font-medium text-card-foreground">
-                ${item.amount.toLocaleString()}
+                {formatAmount(item.amount, item.currency)}
             </p>
 
             <div

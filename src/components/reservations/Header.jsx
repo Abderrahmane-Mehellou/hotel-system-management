@@ -1,6 +1,6 @@
 import { Plus, ArrowDownToLine } from 'lucide-react'
 
-function Header() {
+function Header({ totalReservations = 0 }) {
     return (
         <header className="flex flex-row justify-between w-full px-[5%] py-6 sm:py-8">
             <div>
@@ -8,7 +8,7 @@ function Header() {
                     Reservations
                 </h1>
                 <p className="text-sm sm:text-base text-muted-foreground">
-                    15 total reservations
+                    {totalReservations} total reservations
                 </p>
             </div>
             <div className="flex flex-row items-center gap-5">
