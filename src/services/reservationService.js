@@ -29,3 +29,9 @@ export async function cancelReservation(id) {
 
     return response.data
 }
+
+export async function confirmReservation(id) {
+    const response = await api.patch(`/reservations/${id}/confirm`)
+
+    return response.data
+}

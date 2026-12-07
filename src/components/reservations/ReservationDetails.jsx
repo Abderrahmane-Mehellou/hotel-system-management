@@ -10,11 +10,13 @@ import {
     BedDouble,
     FileText,
     AlertTriangle,
+    CheckCircle2,
 } from 'lucide-react'
 
 import EditReservation from './EditReservation'
 
 import useCancelReservation from '../../hooks/reservations/useCancelReservation'
+import useConfirmReservation from '../../hooks/reservations/useConfirmReservation'
 
 function InfoItem({ label, value }) {
     return (
@@ -30,12 +32,13 @@ function InfoItem({ label, value }) {
 function ReservationDetails({ item, onClose }) {
     const [showEditReservation, setShowEditReservation] = useState(false)
     const [showCancelConfirmation, setShowCancelConfirmation] = useState(false)
-
     const cancelMutation = useCancelReservation()
-
     const canCancelReservation = ['Pending', 'Confirmed'].includes(item.status)
-
     const canEditReservation = ['Pending', 'Confirmed'].includes(item.status)
+    const [showConfirmConfirmation, setShowConfirmConfirmation] =
+        useState(false)
+    const confirmMutation = useConfirmReservation()
+    const canConfirmReservation = item.status === 'Pending'
 
     const checkIn = new Date(item.checkIn)
     const checkOut = new Date(item.checkOut)
@@ -96,6 +99,15 @@ function ReservationDetails({ item, onClose }) {
     const handleCancelReservation = async () => {
         try {
             await cancelMutation.mutateAsync(item.id)
+            onClose(false)
+        } catch (error) {
+            // The mutation error is displayed in the confirmation dialog.
+        }
+    }
+
+    const handleConfirmReservation = async () => {
+        try {
+            await confirmMutation.mutateAsync(item.id)
             onClose(false)
         } catch (error) {
             // The mutation error is displayed in the confirmation dialog.
@@ -393,6 +405,20 @@ function ReservationDetails({ item, onClose }) {
                     </div>
 
                     <div className="flex items-center gap-3">
+                        {canConfirmReservation && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    confirmMutation.reset()
+                                    setShowConfirmConfirmation(true)
+                                }}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700"
+                            >
+                                <CheckCircle2 size={16} />
+                                Confirm Reservation
+                            </button>
+                        )}
+
                         {canCancelReservation && (
                             <button
                                 type="button"
@@ -500,6 +526,69 @@ function ReservationDetails({ item, onClose }) {
                                     {cancelMutation.isPending
                                         ? 'Cancelling...'
                                         : 'Yes, Cancel'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showConfirmConfirmation && (
+                    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+                        <div
+                            role="alertdialog"
+                            aria-modal="true"
+                            aria-labelledby="confirm-reservation-title"
+                            className="w-full max-w-md rounded-2xl bg-background p-6 shadow-xl"
+                        >
+                            <div className="mb-4 flex items-center gap-3">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                                    <CheckCircle2 size={22} />
+                                </div>
+
+                                <h3
+                                    id="confirm-reservation-title"
+                                    className="text-lg font-semibold text-foreground"
+                                >
+                                    Confirm Reservation?
+                                </h3>
+                            </div>
+
+                            <p className="mb-5 text-sm leading-6 text-muted-foreground">
+                                Are you sure you want to confirm this
+                                reservation? This action will change its status
+                                from Pending to Confirmed.
+                            </p>
+
+                            {confirmMutation.isError && (
+                                <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                    {confirmMutation.error?.response?.data
+                                        ?.message ||
+                                        confirmMutation.error?.message ||
+                                        'Failed to confirm reservation.'}
+                                </p>
+                            )}
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    disabled={confirmMutation.isPending}
+                                    onClick={() =>
+                                        setShowConfirmConfirmation(false)
+                                    }
+                                    className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
+                                >
+                                    Keep Pending
+                                </button>
+
+                                <button
+                                    type="button"
+                                    disabled={confirmMutation.isPending}
+                                    onClick={handleConfirmReservation}
+                                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {confirmMutation.isPending
+                                        ? 'Confirming...'
+                                        : 'Yes, Confirm'}
                                 </button>
                             </div>
                         </div>

@@ -160,7 +160,7 @@ function NewReservation({ onClose }) {
                 if (event.target === event.currentTarget) onClose()
             }}
         >
-            <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+            <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
                 <div className="flex items-center justify-between border-b border-border px-6 py-5">
                     <div>
                         <h2 className="text-xl font-semibold text-foreground">
