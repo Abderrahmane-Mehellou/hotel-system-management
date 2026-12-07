@@ -12,6 +12,7 @@ import {
     AlertTriangle,
     CheckCircle2,
     LogIn,
+    LogOut,
 } from 'lucide-react'
 
 import EditReservation from './EditReservation'
@@ -19,6 +20,7 @@ import EditReservation from './EditReservation'
 import useCancelReservation from '../../hooks/reservations/useCancelReservation'
 import useConfirmReservation from '../../hooks/reservations/useConfirmReservation'
 import useCheckInReservation from '../../hooks/reservations/useCheckInReservation'
+import useCheckOutReservation from '../../hooks/reservations/useCheckOutReservation'
 
 function InfoItem({ label, value }) {
     return (
@@ -35,14 +37,20 @@ function ReservationDetails({ item, onClose }) {
     const [showEditReservation, setShowEditReservation] = useState(false)
     const [showCancelConfirmation, setShowCancelConfirmation] = useState(false)
     const cancelMutation = useCancelReservation()
-    const canCancelReservation = ['Pending', 'Confirmed'].includes(item.status)
-    const canEditReservation = ['Pending', 'Confirmed'].includes(item.status)
-    const [showConfirmConfirmation, setShowConfirmConfirmation] =
-        useState(false)
-    const confirmMutation = useConfirmReservation()
-    const canConfirmReservation = item.status === 'Pending'
     const [showCheckInConfirmation, setShowCheckInConfirmation] =
         useState(false)
+    const [showCheckOutConfirmation, setShowCheckOutConfirmation] =
+        useState(false)
+    const [showConfirmConfirmation, setShowConfirmConfirmation] =
+        useState(false)
+
+    const canCancelReservation = ['Pending', 'Confirmed'].includes(item.status)
+    const canEditReservation = ['Pending', 'Confirmed'].includes(item.status)
+    const confirmMutation = useConfirmReservation()
+    const canConfirmReservation = item.status === 'Pending'
+    const checkOutMutation = useCheckOutReservation()
+    const canCheckOut = item.status === 'Checked In'
+
     const checkInMutation = useCheckInReservation()
     const canCheckIn = item.status === 'Confirmed'
 
@@ -448,6 +456,20 @@ function ReservationDetails({ item, onClose }) {
                             </button>
                         )}
 
+                        {canCheckOut && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    checkOutMutation.reset()
+                                    setShowCheckOutConfirmation(true)
+                                }}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-700"
+                            >
+                                <LogOut size={16} />
+                                Check-out
+                            </button>
+                        )}
+
                         {canCancelReservation && (
                             <button
                                 type="button"
@@ -681,6 +703,69 @@ function ReservationDetails({ item, onClose }) {
                                     {checkInMutation.isPending
                                         ? 'Checking in...'
                                         : 'Yes, Check-in'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showCheckOutConfirmation && (
+                    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+                        <div
+                            role="alertdialog"
+                            aria-modal="true"
+                            aria-labelledby="check-out-title"
+                            className="w-full max-w-md rounded-2xl bg-background p-6 shadow-xl"
+                        >
+                            <div className="mb-4 flex items-center gap-3">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-100 text-violet-700">
+                                    <LogOut size={22} />
+                                </div>
+
+                                <h3
+                                    id="check-out-title"
+                                    className="text-lg font-semibold text-foreground"
+                                >
+                                    Check-out Guest?
+                                </h3>
+                            </div>
+
+                            <p className="mb-5 text-sm leading-6 text-muted-foreground">
+                                Are you sure you want to check out this guest?
+                                The reservation status will change from Checked
+                                In to Checked Out.
+                            </p>
+
+                            {checkOutMutation.isError && (
+                                <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                    {checkOutMutation.error?.response?.data
+                                        ?.message ||
+                                        checkOutMutation.error?.message ||
+                                        'Failed to check out guest.'}
+                                </p>
+                            )}
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    disabled={checkOutMutation.isPending}
+                                    onClick={() =>
+                                        setShowCheckOutConfirmation(false)
+                                    }
+                                    className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="button"
+                                    disabled={checkOutMutation.isPending}
+                                    onClick={handleCheckOut}
+                                    className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {checkOutMutation.isPending
+                                        ? 'Checking out...'
+                                        : 'Yes, Check-out'}
                                 </button>
                             </div>
                         </div>

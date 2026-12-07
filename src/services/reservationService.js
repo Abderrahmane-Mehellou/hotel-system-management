@@ -40,3 +40,8 @@ export async function checkInReservation(id) {
     const response = await api.patch(`/reservations/${id}/check-in`)
     return response.data
 }
+
+export async function checkOutReservation(id) {
+    const response = await api.patch(`/reservations/${id}/check-out`)
+    return response.data
+}
