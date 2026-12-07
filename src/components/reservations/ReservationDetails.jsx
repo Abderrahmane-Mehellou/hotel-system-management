@@ -137,6 +137,15 @@ function ReservationDetails({ item, onClose }) {
         }
     }
 
+    const handleCheckOut = async () => {
+        try {
+            await checkOutMutation.mutateAsync(item.id)
+            onClose(false)
+        } catch (error) {
+            // The mutation error is displayed in the confirmation dialog.
+        }
+    }
+
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
