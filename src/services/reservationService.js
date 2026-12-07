@@ -35,3 +35,8 @@ export async function confirmReservation(id) {
 
     return response.data
 }
+
+export async function checkInReservation(id) {
+    const response = await api.patch(`/reservations/${id}/check-in`)
+    return response.data
+}

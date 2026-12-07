@@ -11,12 +11,14 @@ import {
     FileText,
     AlertTriangle,
     CheckCircle2,
+    LogIn,
 } from 'lucide-react'
 
 import EditReservation from './EditReservation'
 
 import useCancelReservation from '../../hooks/reservations/useCancelReservation'
 import useConfirmReservation from '../../hooks/reservations/useConfirmReservation'
+import useCheckInReservation from '../../hooks/reservations/useCheckInReservation'
 
 function InfoItem({ label, value }) {
     return (
@@ -39,6 +41,10 @@ function ReservationDetails({ item, onClose }) {
         useState(false)
     const confirmMutation = useConfirmReservation()
     const canConfirmReservation = item.status === 'Pending'
+    const [showCheckInConfirmation, setShowCheckInConfirmation] =
+        useState(false)
+    const checkInMutation = useCheckInReservation()
+    const canCheckIn = item.status === 'Confirmed'
 
     const checkIn = new Date(item.checkIn)
     const checkOut = new Date(item.checkOut)
@@ -108,6 +114,15 @@ function ReservationDetails({ item, onClose }) {
     const handleConfirmReservation = async () => {
         try {
             await confirmMutation.mutateAsync(item.id)
+            onClose(false)
+        } catch (error) {
+            // The mutation error is displayed in the confirmation dialog.
+        }
+    }
+
+    const handleCheckIn = async () => {
+        try {
+            await checkInMutation.mutateAsync(item.id)
             onClose(false)
         } catch (error) {
             // The mutation error is displayed in the confirmation dialog.
@@ -419,6 +434,20 @@ function ReservationDetails({ item, onClose }) {
                             </button>
                         )}
 
+                        {canCheckIn && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    checkInMutation.reset()
+                                    setShowCheckInConfirmation(true)
+                                }}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                            >
+                                <LogIn size={16} />
+                                Check-in
+                            </button>
+                        )}
+
                         {canCancelReservation && (
                             <button
                                 type="button"
@@ -589,6 +618,69 @@ function ReservationDetails({ item, onClose }) {
                                     {confirmMutation.isPending
                                         ? 'Confirming...'
                                         : 'Yes, Confirm'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showCheckInConfirmation && (
+                    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+                        <div
+                            role="alertdialog"
+                            aria-modal="true"
+                            aria-labelledby="check-in-title"
+                            className="w-full max-w-md rounded-2xl bg-background p-6 shadow-xl"
+                        >
+                            <div className="mb-4 flex items-center gap-3">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                                    <LogIn size={22} />
+                                </div>
+
+                                <h3
+                                    id="check-in-title"
+                                    className="text-lg font-semibold text-foreground"
+                                >
+                                    Check-in Guest?
+                                </h3>
+                            </div>
+
+                            <p className="mb-5 text-sm leading-6 text-muted-foreground">
+                                Are you sure you want to check in this guest?
+                                The reservation status will change from
+                                Confirmed to Checked In.
+                            </p>
+
+                            {checkInMutation.isError && (
+                                <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                    {checkInMutation.error?.response?.data
+                                        ?.message ||
+                                        checkInMutation.error?.message ||
+                                        'Failed to check in guest.'}
+                                </p>
+                            )}
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    disabled={checkInMutation.isPending}
+                                    onClick={() =>
+                                        setShowCheckInConfirmation(false)
+                                    }
+                                    className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="button"
+                                    disabled={checkInMutation.isPending}
+                                    onClick={handleCheckIn}
+                                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {checkInMutation.isPending
+                                        ? 'Checking in...'
+                                        : 'Yes, Check-in'}
                                 </button>
                             </div>
                         </div>
