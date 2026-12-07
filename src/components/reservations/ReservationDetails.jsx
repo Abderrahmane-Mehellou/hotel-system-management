@@ -13,6 +13,7 @@ import {
     CheckCircle2,
     LogIn,
     LogOut,
+    UserX,
 } from 'lucide-react'
 
 import EditReservation from './EditReservation'
@@ -21,6 +22,7 @@ import useCancelReservation from '../../hooks/reservations/useCancelReservation'
 import useConfirmReservation from '../../hooks/reservations/useConfirmReservation'
 import useCheckInReservation from '../../hooks/reservations/useCheckInReservation'
 import useCheckOutReservation from '../../hooks/reservations/useCheckOutReservation'
+import useMarkReservationNoShow from '../../hooks/reservations/useMarkReservationNoShow'
 
 function InfoItem({ label, value }) {
     return (
@@ -43,7 +45,10 @@ function ReservationDetails({ item, onClose }) {
         useState(false)
     const [showConfirmConfirmation, setShowConfirmConfirmation] =
         useState(false)
+    const [showNoShowConfirmation, setShowNoShowConfirmation] = useState(false)
 
+    const noShowMutation = useMarkReservationNoShow()
+    const canMarkNoShow = item.status === 'Confirmed'
     const canCancelReservation = ['Pending', 'Confirmed'].includes(item.status)
     const canEditReservation = ['Pending', 'Confirmed'].includes(item.status)
     const confirmMutation = useConfirmReservation()
@@ -140,6 +145,15 @@ function ReservationDetails({ item, onClose }) {
     const handleCheckOut = async () => {
         try {
             await checkOutMutation.mutateAsync(item.id)
+            onClose(false)
+        } catch (error) {
+            // The mutation error is displayed in the confirmation dialog.
+        }
+    }
+
+    const handleMarkNoShow = async () => {
+        try {
+            await noShowMutation.mutateAsync(item.id)
             onClose(false)
         } catch (error) {
             // The mutation error is displayed in the confirmation dialog.
@@ -465,6 +479,20 @@ function ReservationDetails({ item, onClose }) {
                             </button>
                         )}
 
+                        {canMarkNoShow && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    noShowMutation.reset()
+                                    setShowNoShowConfirmation(true)
+                                }}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-amber-700"
+                            >
+                                <UserX size={16} />
+                                Mark as No-Show
+                            </button>
+                        )}
+
                         {canCheckOut && (
                             <button
                                 type="button"
@@ -775,6 +803,69 @@ function ReservationDetails({ item, onClose }) {
                                     {checkOutMutation.isPending
                                         ? 'Checking out...'
                                         : 'Yes, Check-out'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showNoShowConfirmation && (
+                    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+                        <div
+                            role="alertdialog"
+                            aria-modal="true"
+                            aria-labelledby="no-show-title"
+                            className="w-full max-w-md rounded-2xl bg-background p-6 shadow-xl"
+                        >
+                            <div className="mb-4 flex items-center gap-3">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                                    <UserX size={22} />
+                                </div>
+
+                                <h3
+                                    id="no-show-title"
+                                    className="text-lg font-semibold text-foreground"
+                                >
+                                    Mark Reservation as No-Show?
+                                </h3>
+                            </div>
+
+                            <p className="mb-5 text-sm leading-6 text-muted-foreground">
+                                Are you sure the guest did not arrive? This will
+                                change the reservation status from Confirmed to
+                                No-Show.
+                            </p>
+
+                            {noShowMutation.isError && (
+                                <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                                    {noShowMutation.error?.response?.data
+                                        ?.message ||
+                                        noShowMutation.error?.message ||
+                                        'Failed to mark reservation as No-Show.'}
+                                </p>
+                            )}
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    disabled={noShowMutation.isPending}
+                                    onClick={() =>
+                                        setShowNoShowConfirmation(false)
+                                    }
+                                    className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="button"
+                                    disabled={noShowMutation.isPending}
+                                    onClick={handleMarkNoShow}
+                                    className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {noShowMutation.isPending
+                                        ? 'Processing...'
+                                        : 'Yes, Mark as No-Show'}
                                 </button>
                             </div>
                         </div>
