@@ -3,22 +3,20 @@ import { useState } from 'react'
 import ControlCenter from './ControlCenter'
 import MainCard from './MainCard'
 
-function MainContent({ onTotalChange, onNewReservation }) {
+function MainContent({ status, onFilterChange, onTotalChange }) {
     const [query, setQuery] = useState('')
-    const [status, setStatus] = useState('all')
 
     return (
         <div className="flex flex-col gap-7 px-[5%]">
             <ControlCenter
                 onSearchChange={setQuery}
-                onFilterChange={setStatus}
+                onFilterChange={onFilterChange}
             />
 
             <MainCard
                 query={query}
                 status={status}
                 onTotalChange={onTotalChange}
-                onNewReservation={onNewReservation}
             />
         </div>
     )

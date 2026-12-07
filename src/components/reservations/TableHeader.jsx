@@ -24,7 +24,7 @@ function TableHeader() {
             <p className="flex flex-row gap-2 flex-2 cursor-pointer hover:text-foreground">
                 Status <ChevronDown />
             </p>
-            <p className="flex flex-row gap-2 flex-1 cursor-pointer hover:text-foreground">
+            <p className="flex flex-row gap-2 flex-2 cursor-pointer hover:text-foreground">
                 Payment <ChevronDown />
             </p>
             <p className="flex flex-row gap-2 flex-1 cursor-pointer hover:text-foreground">

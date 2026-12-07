@@ -122,7 +122,7 @@ function Row({ item, onView, onEdit }) {
                 </span>
             </div>
 
-            <div className="flex-1">
+            <div className="flex-2">
                 <span
                     className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${payment}`}
                 >

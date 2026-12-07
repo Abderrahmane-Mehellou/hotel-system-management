@@ -62,10 +62,12 @@ function ReservationDetails({ item, onClose }) {
     const checkIn = new Date(item.checkIn)
     const checkOut = new Date(item.checkOut)
 
-    const nights = Math.max(
-        0,
-        Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24))
-    )
+    const isValidStayDates =
+        !Number.isNaN(checkIn.getTime()) && !Number.isNaN(checkOut.getTime())
+
+    const nights = isValidStayDates
+        ? Math.max(0, Math.round((checkOut - checkIn) / (1000 * 60 * 60 * 24)))
+        : null
 
     const formatDate = (date) => {
         if (Number.isNaN(date.getTime())) return '—'
@@ -362,9 +364,11 @@ function ReservationDetails({ item, onClose }) {
                                 />
                                 <InfoItem
                                     label="Duration"
-                                    value={`${nights} ${
-                                        nights === 1 ? 'night' : 'nights'
-                                    }`}
+                                    value={
+                                        nights === null
+                                            ? '—'
+                                            : `${nights} ${nights === 1 ? 'night' : 'nights'}`
+                                    }
                                 />
                             </div>
 
@@ -408,7 +412,7 @@ function ReservationDetails({ item, onClose }) {
                                     Number of nights
                                 </span>
                                 <span className="text-sm font-medium text-card-foreground">
-                                    {nights}
+                                    {nights ?? '—'}
                                 </span>
                             </div>
 
@@ -444,13 +448,13 @@ function ReservationDetails({ item, onClose }) {
                 </div>
 
                 {/* Footer */}
-                <div className="flex shrink-0 items-center justify-between border-t border-border bg-card px-6 py-4">
+                <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Clock3 size={14} />
                         <span>Reservation details</span>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         {canConfirmReservation && (
                             <button
                                 type="button"
