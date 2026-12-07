@@ -9,9 +9,12 @@ import {
     Mail,
     BedDouble,
     FileText,
+    AlertTriangle,
 } from 'lucide-react'
 
 import EditReservation from './EditReservation'
+
+import useCancelReservation from '../../hooks/reservations/useCancelReservation'
 
 function InfoItem({ label, value }) {
     return (
@@ -26,6 +29,11 @@ function InfoItem({ label, value }) {
 
 function ReservationDetails({ item, onClose }) {
     const [showEditReservation, setShowEditReservation] = useState(false)
+    const [showCancelConfirmation, setShowCancelConfirmation] = useState(false)
+
+    const cancelMutation = useCancelReservation()
+
+    const canCancelReservation = ['Pending', 'Confirmed'].includes(item.status)
 
     const canEditReservation = ['Pending', 'Confirmed'].includes(item.status)
 
@@ -84,6 +92,15 @@ function ReservationDetails({ item, onClose }) {
             document.removeEventListener('keydown', handleEscape)
         }
     }, [onClose])
+
+    const handleCancelReservation = async () => {
+        try {
+            await cancelMutation.mutateAsync(item.id)
+            onClose(false)
+        } catch (error) {
+            // The mutation error is displayed in the confirmation dialog.
+        }
+    }
 
     return (
         <div
@@ -376,6 +393,19 @@ function ReservationDetails({ item, onClose }) {
                     </div>
 
                     <div className="flex items-center gap-3">
+                        {canCancelReservation && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    cancelMutation.reset()
+                                    setShowCancelConfirmation(true)
+                                }}
+                                className="rounded-lg border border-red-500/30 px-5 py-2 text-sm font-medium text-red-500 transition hover:bg-red-500/10"
+                            >
+                                Cancel Reservation
+                            </button>
+                        )}
+
                         {canEditReservation && (
                             <button
                                 type="button"
@@ -402,6 +432,78 @@ function ReservationDetails({ item, onClose }) {
                         onClose={() => setShowEditReservation(false)}
                         onSuccess={() => onClose(false)}
                     />
+                )}
+
+                {showCancelConfirmation && (
+                    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+                        <div
+                            role="alertdialog"
+                            aria-modal="true"
+                            aria-labelledby="cancel-reservation-title"
+                            className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
+                        >
+                            <div className="mb-5 flex items-center gap-3">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-500/10">
+                                    <AlertTriangle
+                                        size={22}
+                                        className="text-red-500"
+                                    />
+                                </div>
+
+                                <div>
+                                    <h3
+                                        id="cancel-reservation-title"
+                                        className="text-lg font-semibold text-card-foreground"
+                                    >
+                                        Cancel Reservation?
+                                    </h3>
+
+                                    <p className="text-xs text-muted-foreground">
+                                        Reference: {item.reference}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <p className="text-sm leading-relaxed text-muted-foreground">
+                                Are you sure you want to cancel this
+                                reservation? This action will change its status
+                                to Cancelled.
+                            </p>
+
+                            {cancelMutation.isError && (
+                                <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
+                                    {cancelMutation.error?.response?.data
+                                        ?.message ||
+                                        cancelMutation.error?.message ||
+                                        'Failed to cancel reservation. Please try again.'}
+                                </p>
+                            )}
+
+                            <div className="mt-7 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    disabled={cancelMutation.isPending}
+                                    onClick={() =>
+                                        setShowCancelConfirmation(false)
+                                    }
+                                    className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted disabled:opacity-50"
+                                >
+                                    Keep Reservation
+                                </button>
+
+                                <button
+                                    type="button"
+                                    disabled={cancelMutation.isPending}
+                                    onClick={handleCancelReservation}
+                                    className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {cancelMutation.isPending
+                                        ? 'Cancelling...'
+                                        : 'Yes, Cancel'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 )}
             </div>
         </div>

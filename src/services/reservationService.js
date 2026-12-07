@@ -23,3 +23,9 @@ export async function updateReservation(id, reservationData) {
 
     return response.data
 }
+
+export async function cancelReservation(id) {
+    const response = await api.patch(`/reservations/${id}/cancel`)
+
+    return response.data
+}
