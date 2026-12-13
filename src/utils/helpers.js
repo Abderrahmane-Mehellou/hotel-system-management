@@ -26,3 +26,16 @@ export function getPageTitle(pathname) {
             return ''
     }
 }
+
+export function formatTypeId(typeId) {
+    switch (typeId) {
+        case 'national_id':
+            return 'National ID'
+        case 'passport':
+            return 'Passport'
+        case 'driver_license':
+            return 'Driver License'
+        default:
+            return typeId
+    }
+}
