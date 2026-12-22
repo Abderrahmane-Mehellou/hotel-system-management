@@ -1,13 +1,15 @@
 function StatCard({ value, label, description }) {
     return (
-        <div className="flex min-h-[96px] flex-col justify-center rounded-xl border border-[#302C25] bg-[#191815] px-4 py-4">
-            <p className="text-2xl font-bold tracking-tight text-[#F5F1E8]">
+        <div className="flex min-h-[96px] flex-col justify-center rounded-xl border border-border bg-card px-4 py-4">
+            <p className="text-2xl font-bold tracking-tight text-foreground">
                 {value}
             </p>
 
-            <p className="mt-1 text-sm font-medium text-[#E8DFCF]">{label}</p>
+            <p className="mt-1 text-sm font-medium text-foreground">{label}</p>
 
-            <p className="mt-0.5 text-xs text-[#82796B]">{description}</p>
+            <p className="mt-0.5 text-xs text-secondary-foreground">
+                {description}
+            </p>
         </div>
     )
 }

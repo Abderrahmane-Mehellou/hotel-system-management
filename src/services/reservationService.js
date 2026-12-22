@@ -1,11 +1,21 @@
 import api from '../api/axios'
 
-export async function getReservations({ page = 1, limit = 8, status } = {}) {
+export async function getReservations({
+    page = 1,
+    limit = 8,
+    status,
+    from,
+    to,
+    overlap = false,
+} = {}) {
     const response = await api.get('/reservations', {
         params: {
             page,
             limit,
             ...(status && status !== 'all' && { status }),
+            ...(from && { from }),
+            ...(to && { to }),
+            ...(overlap && { overlap: true }),
         },
     })
 

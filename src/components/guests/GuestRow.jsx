@@ -18,19 +18,19 @@ function GuestRow({ guest, onView }) {
     const country = guest.address?.country || '—'
 
     return (
-        <tr className="border-b border-[#302C25] transition-colors hover:bg-[#201E19]">
+        <tr className="border-b border-border transition-colors hover:bg-muted cursor-pointer">
             <td className="px-4 py-3">
                 <button
                     type="button"
                     onClick={() => onView?.(guest)}
                     className="flex min-w-[190px] items-center gap-3 text-left"
                 >
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#746F67] text-xs font-semibold text-white">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-foreground text-xs font-semibold text-muted-foreground">
                         {initials || '?'}
                     </div>
 
                     <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#F5F1E8]">
+                        <p className="truncate text-sm font-medium text-foreground">
                             {fullName || 'Unnamed Guest'}
                         </p>
 
@@ -78,7 +78,7 @@ function GuestRow({ guest, onView }) {
                     type="button"
                     onClick={() => onView?.(guest)}
                     aria-label={`View ${fullName}`}
-                    className="rounded-md p-1.5 text-[#82796B] transition hover:bg-[#302C25] hover:text-[#F5F1E8]"
+                    className="rounded-md p-1.5 text-[#82796B] transition hover:bg-[#302C25] hover:text-[#F5F1E8] cursor-pointer"
                 >
                     <MoreHorizontal size={18} />
                 </button>

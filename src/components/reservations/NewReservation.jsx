@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { X, Search, CalendarDays, UserRound, BedDouble } from 'lucide-react'
 
-import useGuests from '../../hooks/reservations/useGuests'
-import useRooms from '../../hooks/reservations/useRooms'
+import useGuests from '../../hooks/guests/useGuests'
+import useRooms from '../../hooks/rooms/useRooms'
 import useCreateReservation from '../../hooks/reservations/useCreateReservation'
 
 function getLocalDateString(date = new Date()) {

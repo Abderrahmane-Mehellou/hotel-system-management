@@ -2,11 +2,11 @@ import GuestRow from './GuestRow'
 
 function MainCard({ guests = [], isLoading, isError, onViewGuest }) {
     return (
-        <div className="w-full overflow-hidden rounded-xl border border-[#302C25] bg-[#191815]">
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-card">
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[950px] border-collapse text-left">
+                <table className="w-full min-w-237.5 border-collapse text-left">
                     <thead>
-                        <tr className="border-b border-[#302C25] bg-[#171613]">
+                        <tr className="border-b border-border bg-card">
                             {[
                                 'Guest',
                                 'Contact',
@@ -17,7 +17,7 @@ function MainCard({ guests = [], isLoading, isError, onViewGuest }) {
                             ].map((heading, index) => (
                                 <th
                                     key={index}
-                                    className="px-4 py-3 text-xs font-medium text-[#918777]"
+                                    className="px-4 py-3 text-xs font-medium text-secondary-foreground"
                                 >
                                     {heading}
                                 </th>
@@ -30,7 +30,7 @@ function MainCard({ guests = [], isLoading, isError, onViewGuest }) {
                             <tr>
                                 <td
                                     colSpan={6}
-                                    className="px-5 py-12 text-center text-sm text-[#918777]"
+                                    className="px-5 py-12 text-center text-sm text-secondary-foreground"
                                 >
                                     Loading guests...
                                 </td>
@@ -48,7 +48,7 @@ function MainCard({ guests = [], isLoading, isError, onViewGuest }) {
                             <tr>
                                 <td
                                     colSpan={6}
-                                    className="px-5 py-12 text-center text-sm text-[#918777]"
+                                    className="px-5 py-12 text-center text-sm text-foreground"
                                 >
                                     No guests found.
                                 </td>

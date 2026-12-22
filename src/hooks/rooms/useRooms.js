@@ -2,20 +2,26 @@ import { useQuery } from '@tanstack/react-query'
 
 import { useHotel } from '../../context/HotelProvider'
 import { setActiveHotelId } from '../../services/hotelContext'
-import { getGuests } from '../../services/guestService'
+import { getRooms } from '../../services/roomService'
 
-export default function useGuests(search = '') {
+export default function useRooms({
+    page = 1,
+    limit = 100,
+    status = 'all',
+    roomType,
+} = {}) {
     const { selectedHotelId } = useHotel()
 
     return useQuery({
-        queryKey: ['guests', selectedHotelId, search],
+        queryKey: ['rooms', selectedHotelId, page, limit, status, roomType],
         queryFn: async () => {
             setActiveHotelId(selectedHotelId)
 
-            return getGuests({
-                page: 1,
-                limit: 100,
-                search,
+            return getRooms({
+                page,
+                limit,
+                status,
+                roomType,
             })
         },
         enabled: Boolean(selectedHotelId),

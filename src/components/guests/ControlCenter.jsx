@@ -14,7 +14,7 @@ function ControlCenter({ search, onSearchChange }) {
                     value={search}
                     onChange={(event) => onSearchChange(event.target.value)}
                     placeholder="Search guests..."
-                    className="h-[38px] w-full rounded-lg border border-[#302C25] bg-[#191815] py-2 pl-9 pr-9 text-sm text-[#F5F1E8] outline-none transition placeholder:text-[#82796B] focus:border-[#B08540]"
+                    className="h-[38px] w-full rounded-lg border border-border bg-card py-2 pl-9 pr-9 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[#B08540]"
                 />
 
                 {search && (

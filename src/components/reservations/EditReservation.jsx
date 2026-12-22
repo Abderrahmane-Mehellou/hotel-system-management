@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { X, Search, CalendarDays, UserRound, BedDouble } from 'lucide-react'
 
-import useGuests from '../../hooks/reservations/useGuests'
+import useGuests from '../../hooks/guests/useGuests'
 import useEditableRooms from '../../hooks/reservations/useEditableRooms'
 import useUpdateReservation from '../../hooks/reservations/useUpdateReservation'
 
