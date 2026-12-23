@@ -3,17 +3,36 @@ import { LoaderCircle, AlertCircle } from 'lucide-react'
 
 import useRooms from '../hooks/rooms/useRooms'
 
+import RoomDetails from '../components/rooms/RoomDetails'
 import RoomsHeader from '../components/rooms/RoomsHeader'
 import RoomStatusFilters from '../components/rooms/RoomStatusFilters'
 import RoomsToolbar from '../components/rooms/RoomsToolbar'
 import RoomsGrid from '../components/rooms/RoomsGrid'
 import RoomsList from '../components/rooms/RoomsList'
+import AddRoomModal from '../components/rooms/AddRoomModal'
+import AddRoomTypeModal from '../components/roomType/AddRoomTypeModal'
+
+import useCreateRoomType from '../hooks/roomType/useCreateRoomType'
+import useUpdateRoom from '../hooks/rooms/useUpdateRoom'
+import EditRoomModal from '../components/rooms/EditRoomModal'
+import useRoomTypes from '../hooks/roomType/useRoomTypes'
+import useCreateRoom from '../hooks/rooms/useCreateRoom'
 
 function Rooms() {
     const [selectedStatus, setSelectedStatus] = useState('all')
     const [search, setSearch] = useState('')
     const [selectedFloor, setSelectedFloor] = useState('all')
     const [viewMode, setViewMode] = useState('grid')
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+    const [selectedRoom, setSelectedRoom] = useState(null)
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+    const [isAddRoomTypeModalOpen, setIsAddRoomTypeModalOpen] = useState(false)
+
+    const updateRoomMutation = useUpdateRoom()
+    const createRoomTypeMutation = useCreateRoomType()
+    const createRoomMutation = useCreateRoom()
+    const { data: roomTypesData, isLoading: isRoomTypesLoading } =
+        useRoomTypes()
 
     const { data, isLoading, isError, refetch } = useRooms({
         page: 1,
@@ -21,7 +40,11 @@ function Rooms() {
         status: 'all',
     })
 
+    const roomTypes = roomTypesData?.data?.roomTypes ?? []
     const rooms = data?.data?.rooms ?? []
+
+    const currentSelectedRoom =
+        rooms.find((room) => room._id === selectedRoom?._id) ?? selectedRoom
 
     // Calculate room counts
     const counts = {
@@ -69,7 +92,43 @@ function Rooms() {
     })
 
     function handleAddRoom() {
-        // Add Room modal will be connected in a later step.
+        setIsAddModalOpen(true)
+    }
+
+    function handleCreateRoom(roomData) {
+        createRoomMutation.mutate(roomData, {
+            onSuccess: () => {
+                setIsAddModalOpen(false)
+            },
+        })
+    }
+
+    function handleEditRoom(room) {
+        setSelectedRoom(room)
+        setIsEditModalOpen(true)
+    }
+
+    function handleUpdateRoom(roomData) {
+        updateRoomMutation.mutate(
+            {
+                roomId: selectedRoom._id,
+                roomData,
+            },
+            {
+                onSuccess: () => {
+                    setIsEditModalOpen(false)
+                    setSelectedRoom(null)
+                },
+            }
+        )
+    }
+
+    function handleCreateRoomType(roomTypeData) {
+        createRoomTypeMutation.mutate(roomTypeData, {
+            onSuccess: () => {
+                setIsAddRoomTypeModalOpen(false)
+            },
+        })
     }
 
     return (
@@ -78,6 +137,7 @@ function Rooms() {
                 totalRooms={rooms.length}
                 totalFloors={floors.length}
                 onAddRoom={handleAddRoom}
+                onAddRoomType={() => setIsAddRoomTypeModalOpen(true)}
             />
 
             <RoomStatusFilters
@@ -148,12 +208,56 @@ function Rooms() {
                     </div>
 
                     {viewMode === 'grid' ? (
-                        <RoomsGrid rooms={filteredRooms} />
+                        <RoomsGrid
+                            rooms={filteredRooms}
+                            onRoomClick={setSelectedRoom}
+                        />
                     ) : (
-                        <RoomsList rooms={filteredRooms} />
+                        <RoomsList
+                            rooms={filteredRooms}
+                            onRoomClick={setSelectedRoom}
+                        />
                     )}
                 </>
             )}
+
+            <AddRoomModal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+                onSubmit={handleCreateRoom}
+                roomTypes={roomTypes}
+                isPending={createRoomMutation.isPending}
+                serverError={
+                    createRoomMutation.error?.response?.data?.message || ''
+                }
+            />
+            <RoomDetails
+                room={currentSelectedRoom}
+                onClose={() => setSelectedRoom(null)}
+                onEdit={handleEditRoom}
+            />
+
+            <EditRoomModal
+                room={selectedRoom}
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                onSubmit={handleUpdateRoom}
+                roomTypes={roomTypes}
+                isPending={updateRoomMutation.isPending}
+                serverError={
+                    updateRoomMutation.error?.response?.data?.message || ''
+                }
+            />
+
+            <AddRoomTypeModal
+                isOpen={isAddRoomTypeModalOpen}
+                onClose={() => setIsAddRoomTypeModalOpen(false)}
+                onSubmit={handleCreateRoomType}
+                isPending={createRoomTypeMutation.isPending}
+                serverError={
+                    createRoomTypeMutation.error?.response?.data?.message || ''
+                }
+            />
         </div>
     )
 }

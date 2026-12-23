@@ -1,6 +1,11 @@
-import { Plus } from 'lucide-react'
+import { Plus, BedDouble } from 'lucide-react'
 
-function RoomsHeader({ totalRooms = 0, totalFloors = 0, onAddRoom }) {
+function RoomsHeader({
+    totalRooms = 0,
+    totalFloors = 0,
+    onAddRoom,
+    onAddRoomType,
+}) {
     return (
         <header className="flex w-full flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
@@ -13,14 +18,25 @@ function RoomsHeader({ totalRooms = 0, totalFloors = 0, onAddRoom }) {
                 </p>
             </div>
 
-            <button
-                type="button"
-                onClick={onAddRoom}
-                className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-110 active:scale-[0.98] sm:self-auto"
-            >
-                <Plus size={18} />
-                Add Room
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    onClick={onAddRoomType}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground shadow-sm transition hover:bg-secondary active:scale-[0.98]"
+                >
+                    <BedDouble size={17} />
+                    Add Room Type
+                </button>
+
+                <button
+                    type="button"
+                    onClick={onAddRoom}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-110 active:scale-[0.98]"
+                >
+                    <Plus size={18} />
+                    Add Room
+                </button>
+            </div>
         </header>
     )
 }

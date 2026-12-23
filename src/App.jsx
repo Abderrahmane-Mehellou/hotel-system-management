@@ -18,6 +18,7 @@ import Login from './pages/Login'
 
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import SettingsProvider from './context/SettingsProvider'
+import Inventory from './pages/Inventory'
 
 export default function App() {
     return (
@@ -67,6 +68,10 @@ export default function App() {
                     <Route
                         path="housekeeping"
                         element={<Housekeeping />}
+                    />
+                    <Route
+                        path="inventory"
+                        element={<Inventory />}
                     />
                     <Route
                         path="notifications"

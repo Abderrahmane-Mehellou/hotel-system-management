@@ -27,7 +27,7 @@ function parseDecimal(value) {
     return 0
 }
 
-function RoomsList({ rooms = [] }) {
+function RoomsList({ rooms = [], onRoomClick }) {
     if (rooms.length === 0) {
         return (
             <div className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
@@ -63,7 +63,8 @@ function RoomsList({ rooms = [] }) {
                         return (
                             <tr
                                 key={room._id}
-                                className="text-sm transition hover:bg-secondary/30"
+                                className="text-sm transition hover:bg-secondary/30 focus:bg-secondary/30 focus:outline-none cursor-pointer"
+                                onClick={() => onRoomClick?.(room)}
                             >
                                 <td className="px-4 py-3">
                                     <div className="flex items-center gap-3">

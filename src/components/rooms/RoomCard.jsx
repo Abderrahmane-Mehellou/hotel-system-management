@@ -42,7 +42,7 @@ const HOUSEKEEPING_STATUS = {
     inspected: 'Inspected',
 }
 
-function RoomCard({ room }) {
+function RoomCard({ room, onClick }) {
     const image = room.images?.[0]?.url
     const status =
         OPERATIONAL_STATUS[room.operationalStatus] ??
@@ -53,7 +53,18 @@ function RoomCard({ room }) {
     const totalGuests = adults + children
 
     return (
-        <article className="group overflow-hidden rounded-xl border border-border bg-card transition duration-200 hover:border-primary/40 hover:shadow-lg">
+        <article
+            onClick={() => onClick?.(room)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    onClick?.(room)
+                }
+            }}
+            className="group cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition duration-200 hover:border-primary/40 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
+        >
             {/* Image */}
             <div className="relative h-44 overflow-hidden bg-secondary">
                 {image ? (

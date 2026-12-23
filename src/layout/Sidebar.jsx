@@ -6,6 +6,7 @@ import {
     UsersRound,
     UserRoundCog,
     Sparkles,
+    Package,
     CreditCard,
     LineChart,
     Settings,
@@ -55,6 +56,11 @@ const navigation = [
         to: '/housekeeping',
         label: 'navigation.housekeeping',
         icon: Sparkles,
+    },
+    {
+        to: '/inventory',
+        label: 'navigation.inventory',
+        icon: Package,
     },
     {
         to: '/notifications',
